@@ -1,0 +1,18 @@
+{
+  "cache-meter-observer": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/hook.mjs",
+        "timeout": 5
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/hook.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

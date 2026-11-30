@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cache-meter",
+  "displayName": "Cache Meter",
+  "version": "1.0.0",
+  "description": "Live context fill thresholds, prompt cache TTL countdown, hit rate, subagent tokens, model quotas, and 30-day project analytics.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show live context fill, cache TTL, and model quotas with /cache-meter",
+    "Analyze my last 30 days of token spend across projects with /cache-stats",
+    "Configure prompt cache TTL and context thresholds with /cache-settings"
+  ],
+  "author": {
+    "name": "Dmitry"
+  },
+  "license": "MIT",
+  "keywords": [
+    "cache",
+    "tokens",
+    "context",
+    "quota",
+    "analytics",
+    "telemetry"
+  ]
+}

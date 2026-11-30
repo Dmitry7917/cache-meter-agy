@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "cache-meter": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/mcp/server.mjs",
+        "--data-dir",
+        "${PLUGIN_DATA}"
+      ]
+    }
+  }
+}
