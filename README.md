@@ -14,8 +14,6 @@
 - **Хуки жизненного цикла (`hooks.json`):**
   - `PostInvocation`: добавляет под ответом компактную строку `user_markdown` (`ответ: N запросов · ctx ... · кэш ... · hit % · ≈... вх.`) и предупреждает о крупных выводах инструментов, повторном чтении одного файла или потере кэша (скрыто от модели).
   - `PreInvocation`: предупреждает перед запросом, если контекст превышает заданный порог (по умолчанию `100k`), а кэш уже протух.
-- **Sidecar UI (`sidecars/cache-meter`):**
-  - Опциональная фоновая панель для Aux Pane, привязанная к `window.sidecar.conversationId`.
 - **Slash-команды (Skills):**
   - `/cache-meter` — открыть живой счётчик текущего диалога.
   - `/cache-stats` — статистика за сегодня, вчера, 7 и 30 дней по проектам, инструментам и субагентам.
@@ -36,20 +34,6 @@ agy plugin install .
 ```
 
 После установки перезапустите MCP-сервер `cache-meter_cache-meter` в настройках **MCP Servers** (или через `RefreshMcpServers`), либо перезапустите Antigravity.
-
-### Опционально: включение Sidecar-панели
-
-Чтобы sidecar `cache-meter/cache-meter` запускался в фоне в Aux Pane, добавьте в `~/.gemini/config/config.json`:
-
-```json
-{
-  "sidecars": {
-    "cache-meter/cache-meter": {
-      "enabled": true
-    }
-  }
-}
-```
 
 ## Разработка и тесты
 
