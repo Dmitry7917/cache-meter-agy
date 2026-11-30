@@ -39028,7 +39028,7 @@ function formatStatsText(stats) {
 parseDataDirArg();
 var server = new McpServer({
   name: "cache-meter",
-  version: "1.0.0"
+  version: "1.0.1"
 });
 N3(
   server,
