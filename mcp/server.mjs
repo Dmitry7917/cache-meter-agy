@@ -37782,7 +37782,7 @@ function tryClaimKeepalive({
   saveKeepaliveState(state);
   return { granted: true, reason: "ok", prompt: KEEPALIVE_PROMPT };
 }
-function getKeepaliveStatus(conversationId, analysis, settings, now = Date.now()) {
+function getKeepaliveStatus(conversationId, analysis, settings, now = Date.now(), { isRunning = false, completedAt = 0 } = {}) {
   const minutes = Number(settings?.keepaliveMinutes) || 0;
   const ttlMinutes = Number(settings?.ttlMinutes) || DEFAULT_SETTINGS.ttlMinutes;
   const minContextK = Number(settings?.keepaliveMinContextK) || 0;
@@ -37800,9 +37800,14 @@ function getKeepaliveStatus(conversationId, analysis, settings, now = Date.now()
   const expiresAt = lastRequestAt > 0 ? lastRequestAt + ttlMs : 0;
   const cacheExpired = Boolean(expiresAt > 0 && now >= expiresAt);
   const thresholdMs = minutes * 6e4;
-  const rawDueAt = enabled && lastRequestAt > 0 && !usedForTurn ? lastRequestAt + thresholdMs : 0;
-  const exceedsTtl = Boolean(rawDueAt > 0 && expiresAt > 0 && rawDueAt >= expiresAt);
-  const dueAt = rawDueAt > 0 && !cacheExpired && !exceedsTtl ? rawDueAt : 0;
+  const exceedsTtl = Boolean(enabled && thresholdMs >= ttlMs);
+  const waitingForCompletion = Boolean(
+    enabled && !usedForTurn && !cacheExpired && !exceedsTtl && isRunning
+  );
+  const idleSinceAt = !isRunning && lastRequestAt > 0 ? Math.max(lastRequestAt, Number(completedAt) || 0) : 0;
+  const rawDueAt = enabled && !usedForTurn && !isRunning && idleSinceAt > 0 ? idleSinceAt + thresholdMs : 0;
+  const ttlTooShort = Boolean(!exceedsTtl && rawDueAt > 0 && expiresAt > 0 && rawDueAt >= expiresAt);
+  const dueAt = rawDueAt > 0 && !cacheExpired && !exceedsTtl && !ttlTooShort ? rawDueAt : 0;
   const remainingMs = dueAt > 0 ? Math.max(0, dueAt - now) : null;
   const meetsContext = contextTokens >= minContextK * 1e3;
   return {
@@ -37815,10 +37820,12 @@ function getKeepaliveStatus(conversationId, analysis, settings, now = Date.now()
     expiresAt,
     cacheExpired,
     exceedsTtl,
+    ttlTooShort,
+    waitingForCompletion,
     dueAt,
     remainingMs,
     readyNow: Boolean(
-      enabled && !usedForTurn && !cacheExpired && !exceedsTtl && userStepIndex !== null && lastRequestAt > 0 && meetsContext && dueAt > 0 && remainingMs === 0
+      enabled && !isRunning && !usedForTurn && !cacheExpired && !exceedsTtl && !ttlTooShort && userStepIndex !== null && lastRequestAt > 0 && meetsContext && dueAt > 0 && remainingMs === 0
     )
   };
 }
@@ -38566,7 +38573,15 @@ async function buildLiveMeterState({
   const ctxTokens = analysis?.contextTokens || 0;
   const redTokens = (settings.redK || 400) * 1e3;
   const windowTokens = settings.windowTokens || 1e6;
-  const keepalive = getKeepaliveStatus(activeId, analysis, settings, now);
+  const hasRunningDbSubagent = childRefs.some(
+    (c) => c.status === "CASCADE_RUN_STATUS_RUNNING"
+  );
+  const agentRunning = Boolean(convMeta?.isRunning || hasRunningDbSubagent);
+  const completedAt = !agentRunning ? Math.max(lastAt, convMeta?.lastModifiedMs || 0) : 0;
+  const keepalive = getKeepaliveStatus(activeId, analysis, settings, now, {
+    isRunning: agentRunning,
+    completedAt
+  });
   return {
     now,
     conversationId: activeId,
@@ -38574,7 +38589,7 @@ async function buildLiveMeterState({
     isActiveTarget: Boolean(activeId && activeId === defaultActiveId),
     conversationTitle: convMeta?.title || (activeId ? activeId.slice(0, 8) : "\u041D\u0435\u0442 \u0434\u0438\u0430\u043B\u043E\u0433\u0430"),
     projectName: convMeta?.projectName || "",
-    isRunning: Boolean(convMeta?.isRunning),
+    isRunning: agentRunning,
     conversations: dropdownConvs.map((c) => ({
       id: c.id,
       title: c.title,
@@ -39028,7 +39043,7 @@ function formatStatsText(stats) {
 parseDataDirArg();
 var server = new McpServer({
   name: "cache-meter",
-  version: "1.0.1"
+  version: "1.0.2"
 });
 N3(
   server,

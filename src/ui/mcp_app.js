@@ -6,7 +6,7 @@ import {
 import { mountCacheMeter } from './controller.js';
 
 const root = document.getElementById('app');
-const app = new App({ name: 'Cache Meter', version: '1.0.1' }, {});
+const app = new App({ name: 'Cache Meter', version: '1.0.2' }, {});
 
 function syncHostContext(ctx) {
   if (!ctx) return;

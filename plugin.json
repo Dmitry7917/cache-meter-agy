@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "cache-meter",
   "displayName": "Cache Meter",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Live context fill thresholds, prompt cache TTL countdown, hit rate, subagent tokens, model quotas, and 30-day project analytics.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

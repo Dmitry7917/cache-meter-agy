@@ -138,6 +138,10 @@ function renderHero(live, state) {
       kaPillHtml = `<span class="cm-stat-pill cm-muted" title="Задержка авто-пинга (${ka.minutes} мин) больше или равна TTL кэша (${s.ttlMinutes || 15} мин)">авто-пинг: ${ka.minutes}м ≥ TTL</span>`;
     } else if (!ka.meetsContext) {
       kaPillHtml = `<span class="cm-stat-pill cm-muted">авто-пинг от ${ka.minContextK}k</span>`;
+    } else if (ka.waitingForCompletion || live.isRunning) {
+      kaPillHtml = `<span class="cm-stat-pill cm-muted" title="Таймер авто-пинга начнётся только после завершения работы нейронки">авто-пинг: после ответа</span>`;
+    } else if (ka.ttlTooShort) {
+      kaPillHtml = `<span class="cm-stat-pill cm-muted" title="До истечения кэша осталось меньше ${ka.minutes} мин — авто-пинг не успеет до сброса TTL">авто-пинг: мало TTL</span>`;
     } else if (!state.canKeepalive) {
       kaPillHtml = `<span class="cm-stat-pill cm-muted" title="Для авто-отправки нужна открытая панель Cache Meter с поддержкой sendMessage">авто-пинг (нужна панель)</span>`;
     } else if (kaLeftMs !== null) {

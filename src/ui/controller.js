@@ -50,6 +50,8 @@ export function mountCacheMeter(container, transport) {
       ka.usedForTurn ||
       ka.cacheExpired ||
       ka.exceedsTtl ||
+      ka.ttlTooShort ||
+      ka.waitingForCompletion ||
       ka.userStepIndex === null ||
       !ka.meetsContext ||
       !ka.dueAt ||

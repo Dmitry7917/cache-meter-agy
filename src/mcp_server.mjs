@@ -127,7 +127,7 @@ parseDataDirArg();
 
 const server = new McpServer({
   name: 'cache-meter',
-  version: '1.0.1',
+  version: '1.0.2',
 });
 
 registerAppResource(

@@ -546,6 +546,55 @@ test('keepalive fires once after 9 min idle and resets only after a new user pro
     assert.equal(sExceedsTtl.exceedsTtl, true);
     assert.equal(sExceedsTtl.dueAt, 0);
     assert.equal(sExceedsTtl.readyNow, false);
+
+    // While the AI is still running, keepalive timer MUST pause and MUST NOT fire even past 9m
+    const sRunning = getKeepaliveStatus(
+      expiredConvId,
+      a1,
+      DEFAULT_SETTINGS,
+      Date.parse('2026-11-29T10:12:00Z'),
+      { isRunning: true },
+    );
+    assert.equal(sRunning.waitingForCompletion, true);
+    assert.equal(sRunning.dueAt, 0);
+    assert.equal(sRunning.remainingMs, null);
+    assert.equal(sRunning.readyNow, false);
+
+    // Once AI completes at completedAt > lastRequestAt, idle countdown starts cleanly after completion
+    const completedAt = Date.parse('2026-11-29T10:01:00Z');
+    const sAfterCompleteBefore = getKeepaliveStatus(
+      expiredConvId,
+      a1,
+      DEFAULT_SETTINGS,
+      Date.parse('2026-11-29T10:09:59Z'),
+      { isRunning: false, completedAt },
+    );
+    assert.equal(sAfterCompleteBefore.waitingForCompletion, false);
+    assert.equal(sAfterCompleteBefore.readyNow, false);
+    assert.equal(sAfterCompleteBefore.remainingMs, 1000);
+
+    const sAfterCompleteReady = getKeepaliveStatus(
+      expiredConvId,
+      a1,
+      DEFAULT_SETTINGS,
+      Date.parse('2026-11-29T10:10:00Z'),
+      { isRunning: false, completedAt },
+    );
+    assert.equal(sAfterCompleteReady.readyNow, true);
+    assert.equal(sAfterCompleteReady.remainingMs, 0);
+
+    // If AI completed so late that remaining cache TTL < keepaliveMinutes, don't immediately fire on stop
+    const sTtlTooShort = getKeepaliveStatus(
+      expiredConvId,
+      a1,
+      DEFAULT_SETTINGS,
+      Date.parse('2026-11-29T10:08:00Z'),
+      { isRunning: false, completedAt: Date.parse('2026-11-29T10:08:00Z') },
+    );
+    assert.equal(sTtlTooShort.exceedsTtl, false);
+    assert.equal(sTtlTooShort.ttlTooShort, true);
+    assert.equal(sTtlTooShort.dueAt, 0);
+    assert.equal(sTtlTooShort.readyNow, false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
